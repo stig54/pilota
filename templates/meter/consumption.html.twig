@@ -1,0 +1,8 @@
+{% extends 'base.html.twig' %}
+{% block body %}<h1>Consommations et relevés</h1>
+<p>Intervalles dont le relevé final appartient au mois choisi. Aucune interpolation mensuelle ; les frais fixes mensuels ne sont pas inclus dans les coûts par intervalle.</p>
+<form class="pilota-filter-bar" method="get"><label for="month">Mois (AAAA-MM)</label><input class="pilota-input" name="month" id="month" value="{{ month }}"><button class="pilota-button">Afficher</button></form>
+<section class="pilota-card"><div class="pilota-table-region" role="region" aria-label="Consommations" tabindex="0"><table class="pilota-table"><caption>Consommations mesurées — {{ month }}</caption>
+<thead><tr><th>Compteur</th><th>Période réelle</th><th>Index début / fin</th><th>Consommation</th><th>Coût variable indicatif</th></tr></thead><tbody>
+{% for row in rows %}<tr><th scope="row">{{ row.meter }}</th><td>{{ row.from.readAt|date('d/m/Y') }} → {{ row.to.readAt|date('d/m/Y') }}</td><td>{{ row.from.value }} / {{ row.to.value }}</td><td>{{ row.consumption }} {{ row.meter.unit }}</td><td>{{ row.cost is not null ? row.cost ~ ' ' ~ row.meter.property.currency : 'Tarif indisponible' }}</td></tr>
+{% else %}<tr><td colspan="5">Consommation indisponible : au moins deux relevés sont nécessaires, avec un relevé final dans ce mois.</td></tr>{% endfor %}</tbody></table></div></section>{% endblock %}

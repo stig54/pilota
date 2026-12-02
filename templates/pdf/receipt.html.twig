@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><style>
+body { font-family: DejaVu Sans, sans-serif; font-size: 11px; color: #172033; }
+h1 { color: #17324d; font-size: 24px; } table { width: 100%; border-collapse: collapse; margin-top: 24px; }
+td, th { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
+.notice { margin-top: 35px; font-size: 9px; }
+</style></head><body>
+<h1>{{ data.type|capitalize }}</h1>
+<p>Pilota — {{ data.number }} — Émis le {{ data.issued }}</p>
+<h2>Bailleur</h2><p>{{ data.owner }}<br>{{ data.ownerAddress|nl2br }}</p>
+<h2>Locataires</h2><p>{{ data.tenants|join(', ') }}</p>
+<h2>Logement</h2><p>{{ data.address }}<br>{{ data.postalCode }} {{ data.city }} — {{ data.country }}</p>
+<p>Période : {{ data.month }}</p>
+<table><tr><th>Poste</th><th>Montant</th></tr>
+<tr><td>Loyer</td><td>{{ data.rent }} {{ data.currency }}</td></tr>
+<tr><td>Charges</td><td>{{ data.charges }} {{ data.currency }}</td></tr>
+<tr><td>Total dû</td><td>{{ data.total }} {{ data.currency }}</td></tr>
+<tr><td>Montant payé</td><td>{{ data.paid }} {{ data.currency }}</td></tr>
+<tr><td>Solde</td><td>{{ data.balance }} {{ data.currency }}</td></tr></table>
+{% if data.type == 'quittance' %}
+<p>Le bailleur reconnaît le paiement intégral du loyer et des charges pour cette période.</p>
+{% else %}<p>Ce reçu atteste d’un paiement partiel et ne vaut pas quittance de loyer.</p>{% endif %}
+<p class="notice">Document de gestion. Ne constitue pas une certification juridique nationale. Le dépôt de garantie n’est pas inclus.</p>
+</body></html>

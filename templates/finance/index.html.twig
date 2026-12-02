@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+{% block body %}
+<header class="pilota-page-header"><h1>Échéances et paiements</h1><p>Chaque ligne conserve sa devise. Les dépôts ne sont pas des loyers.</p>
+<div class="pilota-actions"><a class="pilota-button pilota-button--primary" href="{{ path('finance_generate') }}">Générer un mois</a><a class="pilota-button" href="{{ path('finance_settlement') }}">Régulariser les charges</a><a class="pilota-button" href="{{ path('finance_export') }}">Exporter CSV</a></div></header>
+<form class="pilota-filter-bar" method="get">
+<div><label for="month">Mois (AAAA-MM)</label><input class="pilota-input" id="month" name="month" value="{{ month }}" placeholder="Tous les mois"></div>
+<div><label for="currency">Devise</label><select class="pilota-select" id="currency" name="currency"><option value="">Toutes</option><option value="EUR" {{ currency == 'EUR' ? 'selected' }}>EUR</option><option value="PLN" {{ currency == 'PLN' ? 'selected' }}>PLN</option></select></div>
+<div><label for="country">Pays</label><select class="pilota-select" id="country" name="country"><option value="">Tous</option><option value="FR" {{ country == 'FR' ? 'selected' }}>France</option><option value="PL" {{ country == 'PL' ? 'selected' }}>Pologne</option></select></div>
+<button class="pilota-button" type="submit">Filtrer</button><a class="pilota-link" href="{{ path('finance_index') }}">Réinitialiser</a>
+</form>
+<section class="pilota-card"><div class="pilota-table-region" tabindex="0" role="region" aria-label="Échéances de loyers"><table class="pilota-table">
+<caption>25 échéances maximum par page — page {{ page }}</caption><thead><tr><th>Mois / bien</th><th>Date limite</th><th>Dû</th><th>Solde</th><th>Statut</th><th>Actions</th></tr></thead><tbody>
+{% for due in dues %}{% set balance = balanceById[due.id] %}
+<tr><th scope="row">{{ due.month }}<br><small>{{ due.lease.property }}</small></th><td>{{ due.dueAt|date('d/m/Y') }}</td>
+<td class="pilota-table__number">{{ due.total|number_format(2, ',', ' ') }} {{ due.currency }}</td><td class="pilota-table__number">{{ balance|number_format(2, ',', ' ') }} {{ due.currency }}</td>
+<td><span class="pilota-status {{ balance == 0 ? 'pilota-status--success' : 'pilota-status--warning' }}">{{ balance == 0 ? 'Payé' : (due.dueAt|date('Y-m-d') < 'now'|date('Y-m-d') ? 'En retard' : (balance < due.total ? 'Partiellement payé' : 'À payer')) }}</span></td>
+<td><div class="pilota-actions">{% if balance > 0 %}<a class="pilota-link" href="{{ path('finance_payment', {id: due.id}) }}">Payer</a>{% endif %}
+{% if balance < due.total %}<a class="pilota-link" href="{{ path('finance_receipt', {id: due.id}) }}">{{ balance == 0 ? 'Quittance PDF' : 'Reçu partiel PDF' }}</a>{% endif %}</div></td></tr>
+{% else %}<tr><td colspan="6"><div class="pilota-empty-state"><h2>Aucune échéance pour ces filtres</h2><p>Créez un bail actif puis générez le mois souhaité, ou réinitialisez vos filtres.</p></div></td></tr>{% endfor %}
+</tbody></table></div>
+<nav aria-label="Pagination" class="pilota-actions">
+{% if page > 1 %}<a class="pilota-button" href="{{ path('finance_index', {page: page - 1, month: month, currency: currency, country: country}) }}">Précédente</a>{% endif %}
+{% if hasNext %}<a class="pilota-button" href="{{ path('finance_index', {page: page + 1, month: month, currency: currency, country: country}) }}">Suivante</a>{% endif %}</nav></section>
+<div class="pilota-grid pilota-grid--two">
+<section class="pilota-card"><h2>Dépôts conservés</h2>{% for row in depositBalances %}<p>{{ row.lease }}<br><strong>{{ row.balance|number_format(2, ',', ' ') }} {{ row.lease.currency }}</strong></p>{% else %}<p>Aucun mouvement de dépôt.</p>{% endfor %}</section>
+<section class="pilota-card"><h2>Dernières régularisations</h2>{% for item in settlements %}<p>{{ item.lease }} · {{ item.fromMonth }} / {{ item.toMonth }}<br>Solde : <strong>{{ item.balance|number_format(2, ',', ' ') }} {{ item.lease.currency }}</strong> (+ à réclamer / − à rendre)</p>{% else %}<p>Aucune régularisation finalisée.</p>{% endfor %}</section>
+</div>{% endblock %}

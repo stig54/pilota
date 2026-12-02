@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=../schema.json
+# see https://symfony.com/doc/current/reference/configuration/framework.html
+framework:
+    secret: '%env(default:pilota.app_secret:PILOTA_SECRET)%'
+    default_locale: fr
+    csrf_protection: true
+
+    # Note that the session will be started ONLY if you read or write from it.
+    session:
+        isolate_attributes: true
+        cookie_httponly: true
+        cookie_samesite: lax
+        cookie_secure: auto
+
+    #esi: true
+    #fragments: true
+
+when@test:
+    framework:
+        test: true

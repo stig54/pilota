@@ -1,0 +1,102 @@
+:root {
+    --pilota-color-canvas: #f5f7fb;
+    --pilota-color-surface: #fff;
+    --pilota-color-ink: #172033;
+    --pilota-color-muted: #526176;
+    --pilota-color-primary: #17324d;
+    --pilota-color-accent: #0f766e;
+    --pilota-color-border: #64748b;
+    --pilota-radius-lg: 1rem;
+    --color-primary: #17324d;
+    --body-bg: #f5f7fb;
+    --sidebar-bg: #17324d;
+    --sidebar-menu-color: #fff;
+    --sidebar-menu-icon-color: #cbd5e1;
+    --sidebar-menu-active-item-bg: #0f766e;
+    --sidebar-menu-active-item-color: #fff;
+    --font-family-base: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--font-family-base); color: var(--pilota-color-ink); background: var(--pilota-color-canvas); line-height: 1.5; }
+h1, h2, h3 { line-height: 1.25; }
+h1 { font-size: 2rem; } h2 { font-size: 1.25rem; } h3 { font-size: 1.05rem; }
+a { color: var(--pilota-color-accent); text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid #1d4ed8 !important; outline-offset: 3px; }
+.pilota-skip-link { position: fixed; top: -10rem; left: 1rem; z-index: 1000; background: white; padding: 1rem; }
+.pilota-skip-link:focus { top: 1rem; }
+.pilota-header { display: flex; align-items: center; justify-content: space-between; padding: 1rem 2rem; background: white; border-bottom: 1px solid #dce3ed; gap: 1rem; }
+.pilota-header__brand, .pilota-wordmark { font-size: 1.75rem; font-weight: 800; text-decoration: none; color: var(--pilota-color-primary); }
+.pilota-header__brand span { display: block; font-size: .8rem; font-weight: 400; color: var(--pilota-color-muted); }
+.pilota-layout { display: grid; grid-template-columns: 16rem minmax(0, 1fr); min-height: calc(100vh - 6rem); }
+.pilota-sidebar { background: var(--pilota-color-primary); padding: 1.5rem 1rem; }
+.pilota-nav { display: flex; flex-direction: column; gap: .25rem; }
+.pilota-nav a { color: white; text-decoration: none; border-radius: .4rem; padding: .65rem .8rem; min-height: 44px; }
+.pilota-nav a:hover { background: #0f766e; } .pilota-nav a:focus-visible { outline-color: white !important; }
+.pilota-app__main { min-width: 0; padding: 2rem; max-width: 90rem; }
+.pilota-page-header { margin-bottom: 1.5rem; }
+.pilota-card { background: white; border: 1px solid #dce3ed; border-radius: var(--pilota-radius-lg); padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 2px 12px rgb(23 32 51 / 6%); min-width: 0; }
+.pilota-grid { display: grid; gap: 1.5rem; }
+.pilota-grid--two { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.pilota-grid--metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; }
+.pilota-metric__label { display: block; font-size: .875rem; color: var(--pilota-color-muted); }
+.pilota-metric__value { display: block; margin-top: .5rem; font-size: clamp(1.2rem, 2vw, 1.75rem); color: var(--pilota-color-primary); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.pilota-metric__value small { font-size: .8rem; }
+.pilota-big-number { font-size: 2.5rem; font-weight: 700; margin: .5rem 0; }
+.pilota-muted { color: var(--pilota-color-muted); }
+.pilota-actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+.pilota-button { display: inline-flex; justify-content: center; align-items: center; min-height: 44px; padding: .65rem 1rem; border: 1px solid var(--pilota-color-border); background: white; color: var(--pilota-color-primary); border-radius: .5rem; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+.pilota-button:hover { background: #e6f4f1; }
+.pilota-button--primary { background: var(--pilota-color-primary); color: white; border-color: var(--pilota-color-primary); }
+.pilota-button--primary:hover { background: #102438; color: white; }
+.pilota-button--danger { background: #b91c1c; color: white; }
+.pilota-status { display: inline-block; font-size: .875rem; border-radius: .4rem; padding: .25rem .5rem; background: #e8edf4; color: #17324d; }
+.pilota-status--success { color: #166534; background: #ecfdf3; }
+.pilota-status--warning { color: #854d0e; background: #fef9c3; }
+.pilota-alert { padding: 1rem; border-radius: .5rem; margin-bottom: 1rem; border: 1px solid currentColor; }
+.pilota-alert--success { color: #166534; background: #ecfdf3; }
+.pilota-alert--danger { color: #b91c1c; background: #fef2f2; }
+.pilota-table-region { overflow-x: auto; }
+.pilota-table { width: 100%; border-collapse: collapse; }
+.pilota-table caption { text-align: left; color: var(--pilota-color-muted); padding-bottom: 1rem; }
+.pilota-table th, .pilota-table td { text-align: left; padding: .85rem; border-bottom: 1px solid #dce3ed; vertical-align: top; }
+.pilota-table thead { background: #f5f7fb; }
+.pilota-table__number { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pilota-filter-bar { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; margin-bottom: 1.5rem; }
+.pilota-filter-bar label, .pilota-field label { display: block; margin-bottom: .35rem; font-weight: 600; }
+.pilota-input, .pilota-select, .pilota-form .form-control, .pilota-form .form-select { width: 100%; min-height: 44px; padding: .65rem .75rem; background: white; border: 1px solid var(--pilota-color-border); border-radius: .4rem; font: inherit; color: var(--pilota-color-ink); }
+.pilota-form-card { max-width: 50rem; }
+.pilota-form .mb-3, .pilota-field { margin-bottom: 1.25rem; }
+.pilota-form label { display: block; margin-bottom: .4rem; font-weight: 600; }
+.pilota-form textarea { min-height: 8rem; }
+.pilota-form .invalid-feedback, .pilota-form .form-error-message { color: #b91c1c; font-weight: 600; }
+.pilota-form .form-text { color: var(--pilota-color-muted); font-size: .875rem; }
+.pilota-footer { font-size: .8rem; color: var(--pilota-color-muted); margin-top: 2rem; }
+.pilota-empty-state { text-align: center; padding: 2rem; }
+.pilota-login { display: grid; place-items: center; min-height: 100vh; padding: 1.5rem; background: linear-gradient(135deg, #17324d 0%, #0f766e 100%); }
+.pilota-login__card { background: white; border-radius: 1rem; width: 100%; max-width: 32rem; padding: 2.5rem; box-shadow: 0 15px 60px rgb(0 0 0 / 20%); }
+.pilota-login__card h1 { font-size: 1.75rem; }
+.pilota-wordmark { margin-top: 0; }
+.pilota-nav-toggle { display: none; }
+.sidebar .menu-item a { color: white; }
+.sidebar .menu-item.active a { color: white; }
+.sidebar .menu-header { color: #cbd5e1; }
+.sidebar a:focus-visible { outline-color: white !important; }
+.sidebar .logo { color: white; }
+a.logo, .logo-custom { color: white; font-size: 1.6rem; font-weight: 700; }
+.content-header-title { color: var(--pilota-color-primary); }
+.form-control, .form-select { border-color: var(--pilota-color-border); }
+@media (max-width: 75rem) { .pilota-grid--two { grid-template-columns: 1fr; } }
+@media (max-width: 48rem) {
+    .pilota-layout { display: block; }
+    .pilota-sidebar { display: none; }
+    .pilota-sidebar.is-open { display: block; }
+    .pilota-nav-toggle { display: inline-flex; }
+    .pilota-header { padding: 1rem; flex-wrap: wrap; }
+    .pilota-app__main { padding: 1rem; }
+    .pilota-card { padding: 1rem; }
+    .pilota-login__card { padding: 1.5rem; }
+    .pilota-header__brand span { display: none; }
+    .pilota-grid--metrics { grid-template-columns: 1fr; }
+    h1 { font-size: 1.5rem; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; } }

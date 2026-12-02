@@ -1,0 +1,24 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+{% block content_title %}Votre tableau de bord{% endblock %}
+{% block main %}
+<div class="pilota-page-header"><p class="pilota-muted">Vue d’ensemble · {{ summary.month }} · Loyers du mois et retards cumulés à ce jour</p>
+<div class="pilota-actions"><a class="pilota-button pilota-button--primary" href="{{ path('finance_generate') }}">Générer les échéances</a><a class="pilota-button" href="{{ path('finance_index') }}">Suivre les paiements</a></div></div>
+<div class="pilota-grid pilota-grid--two">
+{% for currency, totals in summary.currencies %}
+<section class="pilota-card pilota-currency-group"><h2>{{ currency == 'EUR' ? 'Portefeuille en euros' : 'Portefeuille en złotys' }} · {{ currency }}</h2>
+<div class="pilota-grid pilota-grid--metrics">
+{% for key, label in {due: 'Loyers et charges dus', paid: 'Encaissé pour ce mois', arrears: 'Impayés échus cumulés', expenses: 'Dépenses du mois'} %}
+<div class="pilota-metric"><span class="pilota-metric__label">{{ label }}</span><strong class="pilota-metric__value">{{ totals[key]|number_format(2, ',', ' ') }} <small>{{ currency }}</small></strong></div>
+{% endfor %}</div></section>{% endfor %}
+</div>
+<div class="pilota-grid pilota-grid--two">
+<section class="pilota-card"><h2>Occupation du patrimoine</h2><p class="pilota-big-number">{{ summary.occupiedCount }} / {{ summary.propertyCount }}</p><p>Biens avec bail actif aujourd’hui / biens non archivés.</p>
+{% if summary.propertyCount == 0 %}<p class="pilota-muted">Commencez par créer un bien, un locataire puis un bail.</p>{% endif %}</section>
+<section class="pilota-card"><h2>Échéances à surveiller ({{ summary.reminderCount }})</h2>
+{% for reminder in summary.reminders %}<p><strong>{{ reminder.label }}</strong> · {{ reminder.date|date('d/m/Y') }}<br>{{ reminder.property }}</p>{% else %}<p class="pilota-muted">Aucun renouvellement ou départ signalé dans les 60 prochains jours.</p>{% endfor %}
+{% if summary.reminderCount > 8 %}<p class="pilota-muted">8 rappels affichés sur {{ summary.reminderCount }}. Consultez les fiches biens et baux pour l’ensemble des dates.</p>{% endif %}</section>
+</div>
+<section class="pilota-card"><h2>Tâches et interventions</h2>
+{% for task in summary.tasks %}<p><span class="pilota-status">{{ task.status }}</span> <strong>{{ task.title }}</strong> · {{ task.dueAt ? task.dueAt|date('d/m/Y') : 'Sans date cible' }}{% if task.property %} · {{ task.property }}{% endif %}</p>
+{% else %}<p class="pilota-muted">Aucune tâche en attente. Ajoutez vos travaux et rappels dans « Tâches et interventions ».</p>{% endfor %}</section>
+{% endblock %}

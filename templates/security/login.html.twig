@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connexion — Pilota</title><link rel="stylesheet" href="{{ asset('css/pilota.css') }}"></head>
+<body class="pilota-login"><main class="pilota-login__card">
+<p class="pilota-wordmark">Pilota</p><h1>Votre patrimoine locatif,<br>sous contrôle.</h1>
+<p>Connectez-vous à votre espace investisseur privé.</p>
+{% if error %}<div class="pilota-alert pilota-alert--danger" role="alert">Connexion refusée. Vérifiez vos identifiants ou réessayez après une minute.</div>{% endif %}
+<form method="post" action="{{ path('app_login') }}" class="pilota-form">
+<div class="pilota-field"><label for="email">Email</label><input id="email" type="email" name="_username" value="{{ last_username }}" autocomplete="username" required class="pilota-input"></div>
+<div class="pilota-field"><label for="password">Mot de passe</label><input id="password" type="password" name="_password" autocomplete="current-password" required class="pilota-input"></div>
+<input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+<button class="pilota-button pilota-button--primary" type="submit">Se connecter</button>
+</form><p class="pilota-muted">France · Pologne · EUR / PLN<br>Aucune inscription publique.</p>
+</main></body></html>

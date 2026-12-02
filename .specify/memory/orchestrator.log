@@ -1,0 +1,10 @@
+2026-12-02 | 001-pilota-gestion-locative | SPEC | DIRECT | SpecKit absent, manual documents authorized | PASS
+2026-12-02 | 001-pilota-gestion-locative | DESIGN | RUN Designer+ | Dedicated Pilota design documents | PASS
+2026-12-02 | 001-pilota-gestion-locative | PLAN | DIRECT | Plan and tasks approved before code | PASS
+2026-12-02 | 001-pilota-gestion-locative | BACKEND | RUN dev+ | Agent could not execute implementation | BLOCKED
+2026-12-02 | 001-pilota-gestion-locative | UI | RUN Designer+ | Agent could not execute without CDN | BLOCKED
+2026-12-02 | 001-pilota-gestion-locative | IMPLEMENTATION | DIRECT | Symfony, domain, CRUD and UI implemented | PASS
+2026-12-02 | 001-pilota-gestion-locative | DATABASE | DIRECT | Authorized dedicated MySQL account and migrations | PASS
+2026-12-02 | 001-pilota-gestion-locative | VALIDATION | DIRECT | 16 tests, 111 assertions, schema and lints | PASS
+2026-12-02 | 001-pilota-gestion-locative | BROWSER | DIRECT | 18 routes, PDF, photo PDF, mobile, contrast, benchmark | PASS
+2026-12-02 | 001-pilota-gestion-locative | DELIVERY | DIRECT | Local service and README, no GitHub push | PASS

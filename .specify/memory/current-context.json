@@ -1,0 +1,48 @@
+{
+  "feature": "001-pilota-gestion-locative",
+  "feature_directory": "specs/001-pilota-gestion-locative",
+  "phase": "completed_local_delivery",
+  "mode": "AUTOPILOT",
+  "spec_source": "user_prompt",
+  "workflow": "manual_documents_without_speckit",
+  "design_mode": "FULL",
+  "design_intent": "PILOTA_DEDICATED",
+  "existing_app": false,
+  "stack": "PHP 8.4.28 / Symfony 8.2.0 / MySQL 8.0.41 / Twig / EasyAdmin",
+  "database_connection_verified": true,
+  "implementation_approved": true,
+  "tasks_completed": 20,
+  "tasks_total": 20,
+  "application_url": "http://127.0.0.1:8089",
+  "database": "pilota",
+  "test_database": "pilota_test",
+  "validation": {
+    "phpunit_tests": 16,
+    "phpunit_assertions": 111,
+    "browser_routes": 18,
+    "browser_errors": 0,
+    "mobile_width": 360,
+    "benchmark_properties": 100,
+    "benchmark_dues": 1000,
+    "filtered_list_milliseconds": 84,
+    "pdf_receipts_verified": true,
+    "inspection_photo_pdf_verified": true,
+    "composer_and_lints_passed": true,
+    "mysql_schema_validated": true
+  },
+  "deviations": [
+    "Manual specification approved because SpecKit was absent",
+    "Direct implementation because custom development/design agents could not execute",
+    "EasyAdmin local assets instead of an additional AssetMapper build",
+    "Dotenv disabled; private local configuration and environment injection",
+    "Initial login email is a provisional local alias because supplied email was masked",
+    "Charge settlements require fully paid period dues, explicitly approved by user"
+  ],
+  "last_actions": [
+    "Implemented and validated rental management application",
+    "Applied MySQL migrations without purging application data",
+    "Verified private production-mode login and empty real property portfolio",
+    "Completed browser, PDF, mobile and reference contrast checks",
+    "Documented installation, limits, backup and restoration"
+  ]
+}

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><style>
+body { font-family: DejaVu Sans, sans-serif; font-size: 11px; color: #172033; }
+h1 { font-size: 24px; color: #17324d; } h2 { font-size: 16px; } section { page-break-inside: avoid; border-bottom: 1px solid #ddd; padding: 15px 0; }
+</style></head><body>
+<h1>État des lieux d’{{ data.type }}</h1>
+<p>Version #{{ data.version }} — {{ data.date }} — Finalisé le {{ data.finalized }}</p>
+<p>{{ data.property }}<br>{{ data.address }}</p>
+<h2>Participants</h2><p>{{ data.participants|nl2br }}</p>
+<p>Locataires : {{ data.tenants|join(', ') }}</p>
+<h2>Clés</h2><p>{{ data.keys|default('Non renseigné')|nl2br }}</p>
+{% for room in data.rooms %}<section><h2>{{ room.name }} — {{ room.condition }}</h2>
+<p>Équipements : {{ room.equipment|default('Non renseigné')|nl2br }}</p>
+<p>{{ room.notes|default('Aucune observation')|nl2br }}</p></section>{% endfor %}
+<h2>Relevés du jour</h2>
+{% for reading in data.readings %}<p>{{ reading.serial }} : {{ reading.value }} {{ reading.unit }}</p>
+{% else %}<p>Aucun relevé à cette date.</p>{% endfor %}
+<h2>Observations</h2><p>{{ data.notes|default('Aucune')|nl2br }}</p>
+{% for photo in photos %}<section><h2>Photographie : {{ photo.name }}</h2><img src="{{ photo.data }}" alt="{{ photo.name }}" style="max-width:100%;max-height:500px"></section>{% endfor %}
+<h2>Pièces jointes conservées</h2>{% for document in data.documents %}<p>#{{ document.id }} — {{ document.name }}</p>{% else %}<p>Aucune pièce jointe.</p>{% endfor %}
+<p>Document de gestion non signé électroniquement. Les originaux des photographies et documents signés sont conservés dans le dossier privé.</p>
+</body></html>
