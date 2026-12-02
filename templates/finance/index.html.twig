@@ -1,5 +1,5 @@
 {% extends 'base.html.twig' %}
-{% block body %}
+{% block main %}
 <header class="pilota-page-header"><h1>Échéances et paiements</h1><p>Chaque ligne conserve sa devise. Les dépôts ne sont pas des loyers.</p>
 <div class="pilota-actions"><a class="pilota-button pilota-button--primary" href="{{ path('finance_generate') }}">Générer un mois</a><a class="pilota-button" href="{{ path('finance_settlement') }}">Régulariser les charges</a><a class="pilota-button" href="{{ path('finance_export') }}">Exporter CSV</a></div></header>
 <form class="pilota-filter-bar" method="get">

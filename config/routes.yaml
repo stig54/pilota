@@ -9,3 +9,36 @@
 
 controllers:
     resource: routing.controllers
+
+finance_index:
+    alias: admin_finance_index
+finance_generate:
+    alias: admin_finance_generate
+finance_payment:
+    alias: admin_finance_payment
+finance_cancel:
+    alias: admin_finance_cancel
+finance_receipt:
+    alias: admin_finance_receipt
+finance_receipt_pdf:
+    alias: admin_finance_receipt_pdf
+finance_settlement:
+    alias: admin_finance_settlement
+finance_export:
+    alias: admin_finance_export
+meter_consumption:
+    alias: admin_meter_consumption
+inspection_finalize:
+    alias: admin_inspection_finalize
+inspection_pdf:
+    alias: admin_inspection_pdf
+inspection_copy:
+    alias: admin_inspection_copy
+inspection_compare:
+    alias: admin_inspection_compare
+document_upload:
+    alias: admin_document_upload
+document_download:
+    alias: admin_document_download
+account_password:
+    alias: admin_account_password

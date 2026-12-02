@@ -4,16 +4,16 @@ namespace App\Controller;
 
 use App\Entity\{AuditEvent, Investor};
 use Doctrine\ORM\EntityManagerInterface;
+use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\Extension\Core\Type\{PasswordType, RepeatedType};
 use Symfony\Component\HttpFoundation\{Request, Response};
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
-use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Validator\Constraints as Assert;
 
 final class PasswordController extends AbstractController
 {
-    #[Route('/compte/mot-de-passe', name: 'account_password', methods: ['GET', 'POST'])]
+    #[AdminRoute('/compte/mot-de-passe', name: 'account_password', options: ['methods' => ['GET', 'POST']])]
     public function change(Request $request, EntityManagerInterface $em, UserPasswordHasherInterface $hasher): Response
     {
         $user = $this->getUser();

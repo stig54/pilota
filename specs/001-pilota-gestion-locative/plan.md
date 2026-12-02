@@ -79,6 +79,11 @@ l'inventaire UI prévisionnel.
 
 ## Interface et pages
 
+Custom pages use the EasyAdmin layout and the dashboard menu. AdminRoute attributes
+provide the dashboard context. Route aliases preserve existing names and URLs. The shared
+base template preserves the skip link and footer. Web tests compare the sidebar
+and menu links with the dashboard, including forms and domain errors.
+
 Connexion, tableau de bord, biens et fiches, locataires et fiches, baux,
 échéances/paiements, quittances, charges/compteurs, états des lieux, documents,
 tâches/interventions, profil bailleur.

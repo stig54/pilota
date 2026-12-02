@@ -24,7 +24,7 @@ final class DashboardController extends AbstractDashboardController
         yield MenuItem::linkTo(TenantCrudController::class, 'Locataires', 'fa fa-users');
         yield MenuItem::linkTo(LeaseCrudController::class, 'Baux', 'fa fa-file-contract');
         yield MenuItem::section('Finances');
-        yield MenuItem::linkToRoute('Échéances et paiements', 'fa fa-calendar', 'finance_index');
+        yield MenuItem::linkToRoute('Échéances et paiements', 'fa fa-calendar', 'admin_finance_index');
         yield MenuItem::linkTo(PaymentCrudController::class, 'Historique des paiements', 'fa fa-coins');
         yield MenuItem::linkTo(ReceiptCrudController::class, 'Quittances et reçus', 'fa fa-file-invoice');
         yield MenuItem::linkTo(DepositMovementCrudController::class, 'Dépôts de garantie', 'fa fa-vault');
@@ -33,19 +33,19 @@ final class DashboardController extends AbstractDashboardController
         yield MenuItem::linkTo(ExpenseCrudController::class, 'Dépenses', 'fa fa-receipt');
         yield MenuItem::linkTo(ExpenseAllocationCrudController::class, 'Affectation des charges', 'fa fa-list');
         yield MenuItem::linkTo(ChargeSettlementCrudController::class, 'Régularisations', 'fa fa-scale-balanced');
-        yield MenuItem::linkToRoute('Régulariser une période', 'fa fa-calculator', 'finance_settlement');
+        yield MenuItem::linkToRoute('Régulariser une période', 'fa fa-calculator', 'admin_finance_settlement');
         yield MenuItem::linkTo(MeterCrudController::class, 'Compteurs', 'fa fa-gauge');
         yield MenuItem::linkTo(MeterReadingCrudController::class, 'Relevés', 'fa fa-droplet');
-        yield MenuItem::linkToRoute('Consommations mensuelles', 'fa fa-chart-column', 'meter_consumption');
+        yield MenuItem::linkToRoute('Consommations mensuelles', 'fa fa-chart-column', 'admin_meter_consumption');
         yield MenuItem::section('Gestion courante');
         yield MenuItem::linkTo(InspectionCrudController::class, 'États des lieux', 'fa fa-clipboard-check');
         yield MenuItem::linkTo(InspectionRoomCrudController::class, 'Pièces et équipements', 'fa fa-door-open');
-        yield MenuItem::linkToRoute('Comparer entrée / sortie', 'fa fa-columns', 'inspection_compare');
+        yield MenuItem::linkToRoute('Comparer entrée / sortie', 'fa fa-columns', 'admin_inspection_compare');
         yield MenuItem::linkTo(DocumentCrudController::class, 'Documents', 'fa fa-folder');
-        yield MenuItem::linkToRoute('Ajouter un document', 'fa fa-upload', 'document_upload');
+        yield MenuItem::linkToRoute('Ajouter un document', 'fa fa-upload', 'admin_document_upload');
         yield MenuItem::linkTo(TaskCrudController::class, 'Tâches et interventions', 'fa fa-screwdriver-wrench');
         yield MenuItem::linkTo(InvestorCrudController::class, 'Profil bailleur', 'fa fa-user');
-        yield MenuItem::linkToRoute('Changer le mot de passe', 'fa fa-lock', 'account_password');
+        yield MenuItem::linkToRoute('Changer le mot de passe', 'fa fa-lock', 'admin_account_password');
         yield MenuItem::linkToRoute('Déconnexion', 'fa fa-right-from-bracket', 'app_logout', ['_csrf_token' => $this->container->get('security.csrf.token_manager')->getToken('logout')->getValue()]);
     }
 }

@@ -5,14 +5,14 @@ namespace App\Controller;
 use App\Entity\{Inspection, InspectionRoom};
 use App\Service\InspectionService;
 use Doctrine\ORM\EntityManagerInterface;
+use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\{Request, Response};
-use Symfony\Component\Routing\Attribute\Route;
 
 final class InspectionController extends AbstractController
 {
-    #[Route('/etats-des-lieux/{id}/finaliser', name: 'inspection_finalize', methods: ['GET', 'POST'])]
+    #[AdminRoute('/etats-des-lieux/{id}/finaliser', name: 'inspection_finalize', options: ['methods' => ['GET', 'POST']])]
     public function finalize(Inspection $inspection, Request $request, InspectionService $service): Response
     {
         $form = $this->createFormBuilder()->getForm();
@@ -23,14 +23,14 @@ final class InspectionController extends AbstractController
         }
         return $this->render('finance/form.html.twig', ['form' => $form, 'title' => 'Finaliser l’état des lieux', 'description' => (string) $inspection.' — Les pièces et relevés du jour seront figés. Vérifiez les photos et observations.']);
     }
-    #[Route('/etats-des-lieux/{id}/pdf', name: 'inspection_pdf', methods: ['GET'])]
+    #[AdminRoute('/etats-des-lieux/{id}/pdf', name: 'inspection_pdf', options: ['methods' => ['GET']])]
     public function pdf(Inspection $inspection): Response
     {
         if (!$inspection->finalizedAt) { throw new \DomainException('Finalisez l’état des lieux avant de télécharger son PDF.'); }
         $bytes = is_resource($inspection->pdf) ? stream_get_contents($inspection->pdf) : $inspection->pdf;
         return new Response($bytes, 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'attachment; filename="etat-des-lieux-'.$inspection->id.'.pdf"', 'Cache-Control' => 'private, no-store']);
     }
-    #[Route('/etats-des-lieux/{id}/copier', name: 'inspection_copy', methods: ['GET', 'POST'])]
+    #[AdminRoute('/etats-des-lieux/{id}/copier', name: 'inspection_copy', options: ['methods' => ['GET', 'POST']])]
     public function copy(Inspection $inspection, Request $request, InspectionService $service): Response
     {
         $form = $this->createFormBuilder()->getForm();
@@ -42,7 +42,7 @@ final class InspectionController extends AbstractController
         }
         return $this->render('finance/form.html.twig', ['form' => $form, 'title' => 'Créer une nouvelle version', 'description' => 'L’original et ses photos restent conservés. Les pièces et observations sont copiées dans un nouveau brouillon.']);
     }
-    #[Route('/etats-des-lieux/comparer', name: 'inspection_compare', methods: ['GET', 'POST'])]
+    #[AdminRoute('/etats-des-lieux/comparer', name: 'inspection_compare', options: ['methods' => ['GET', 'POST']])]
     public function compare(Request $request, EntityManagerInterface $em): Response
     {
         $form = $this->createFormBuilder()->add('entry', EntityType::class, ['class' => Inspection::class, 'label' => 'Entrée'])

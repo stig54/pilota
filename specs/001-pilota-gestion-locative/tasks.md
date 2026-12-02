@@ -1,6 +1,6 @@
 # Tâches — Pilota
 
-Statut : 20/20 tâches réalisées ; contrôles de recette locale passés.
+Statut : 21/21 tâches réalisées ; contrôles de recette locale passés.
 
 ## Socle et domaine
 
@@ -18,6 +18,9 @@ Statut : 20/20 tâches réalisées ; contrôles de recette locale passés.
 
 ## Interface
 
+- [x] T21 Keep the dashboard layout on custom pages, forms and domain errors.
+  Preserve existing URLs and verify sidebar consistency in WebTest. Depends on T12.
+
 - [x] T12 Créer layout Twig, navigation responsive, CSS local et fragments communs conformes à la charte. Dépend de T01, T02.
 - [x] T13 Réaliser les pages et formulaires biens, locataires, baux, profil, listes filtrées, erreurs et états vides. Dépend de T04, T12.
 - [x] T14 Réaliser parcours échéances, paiements, dépôts, quittances, charges, compteurs, régularisations et tableau de bord. Dépend de T05, T06, T07, T10, T12.
@@ -32,6 +35,10 @@ Statut : 20/20 tâches réalisées ; contrôles de recette locale passés.
 - [x] T20 Finaliser documentation installation, commande mensuelle, sauvegarde/restauration, limites et rapport de validation ; synchroniser état et tâches. Dépend de T19.
 
 ## Preuves et limites de validation
+
+- T21: 8 web tests, 141 assertions. All six menu destinations use the dashboard
+  sidebar on desktop and at 360 px. No extra header, horizontal page overflow,
+  unlabelled form inputs or browser errors were found in these checks.
 
 - 16 tests, 111 assertions, sur MySQL de test ; aucun rollback ni purge dans `pilota`.
 - 18 routes vérifiées dans Chromium ; aucune erreur navigateur ; mobile 360 px et clavier.

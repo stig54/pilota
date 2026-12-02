@@ -1,5 +1,5 @@
 {% extends 'base.html.twig' %}
-{% block body %}<h1>Consommations et relevés</h1>
+{% block main %}<h1>Consommations et relevés</h1>
 <p>Intervalles dont le relevé final appartient au mois choisi. Aucune interpolation mensuelle ; les frais fixes mensuels ne sont pas inclus dans les coûts par intervalle.</p>
 <form class="pilota-filter-bar" method="get"><label for="month">Mois (AAAA-MM)</label><input class="pilota-input" name="month" id="month" value="{{ month }}"><button class="pilota-button">Afficher</button></form>
 <section class="pilota-card"><div class="pilota-table-region" role="region" aria-label="Consommations" tabindex="0"><table class="pilota-table"><caption>Consommations mesurées — {{ month }}</caption>

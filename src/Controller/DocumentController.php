@@ -5,18 +5,18 @@ namespace App\Controller;
 use App\Entity\{AuditEvent, Document, Expense, Inspection, Lease, Property, Tenant};
 use App\Service\DocumentStorage;
 use Doctrine\ORM\EntityManagerInterface;
+use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\Extension\Core\Type\{ChoiceType, FileType, TextType};
 use Symfony\Component\HttpFoundation\{Request, Response};
-use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Symfony\Component\Form\FormError;
 
 final class DocumentController extends AbstractController
 {
-    #[Route('/documents/ajouter', name: 'document_upload', methods: ['GET', 'POST'])]
+    #[AdminRoute('/documents/ajouter', name: 'document_upload', options: ['methods' => ['GET', 'POST']])]
     public function upload(Request $request, EntityManagerInterface $em, ValidatorInterface $validator, DocumentStorage $storage): Response
     {
         $form = $this->createFormBuilder()
@@ -80,7 +80,7 @@ final class DocumentController extends AbstractController
         }
         return $this->render('document/upload.html.twig', ['form' => $form, 'title' => 'Ajouter un document privé']);
     }
-    #[Route('/documents/{id<\d+>}', name: 'document_download', methods: ['GET'])]
+    #[AdminRoute('/documents/{id}', name: 'document_download', options: ['methods' => ['GET'], 'requirements' => ['id' => '\d+']])]
     public function download(Document $document, DocumentStorage $storage): Response
     {
         $path = $storage->path($document);

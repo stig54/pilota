@@ -1,5 +1,5 @@
 {% extends 'base.html.twig' %}
 {% form_theme form 'bootstrap_5_layout.html.twig' %}
-{% block body %}<h1>{{ title }}</h1><p>PDF, JPEG ou PNG · 10 Mo maximum · Accès authentifié uniquement.</p>
+{% block main %}<h1>{{ title }}</h1><p>PDF, JPEG ou PNG · 10 Mo maximum · Accès authentifié uniquement.</p>
 <section class="pilota-card pilota-form-card">{{ form_start(form, {attr: {class: 'pilota-form'}}) }}{{ form_widget(form) }}
 <button class="pilota-button pilota-button--primary" type="submit">Conserver le document</button>{{ form_end(form) }}</section>{% endblock %}

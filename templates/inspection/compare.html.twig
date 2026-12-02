@@ -1,5 +1,5 @@
 {% extends 'base.html.twig' %}
-{% block body %}<h1>Comparaison entrée / sortie</h1><p>{{ entry.lease }}</p>
+{% block main %}<h1>Comparaison entrée / sortie</h1><p>{{ entry.lease }}</p>
 <div class="pilota-grid pilota-grid--two">
 {% for item in [{inspection: entry, rooms: entryRooms}, {inspection: exit, rooms: exitRooms}] %}
 <section class="pilota-card"><h2>{{ item.inspection.type|capitalize }} · {{ item.inspection.date|date('d/m/Y') }}</h2>

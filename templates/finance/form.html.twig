@@ -1,7 +1,7 @@
 {% extends 'base.html.twig' %}
 {% form_theme form 'bootstrap_5_layout.html.twig' %}
 {% block title %}{{ title }} — Pilota{% endblock %}
-{% block body %}
+{% block main %}
 <header class="pilota-page-header"><h1>{{ title }}</h1><p>{{ description }}</p></header>
 <section class="pilota-card pilota-form-card">
 {{ form_start(form, {attr: {class: 'pilota-form'}}) }}

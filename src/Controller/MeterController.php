@@ -5,13 +5,13 @@ namespace App\Controller;
 use App\Entity\{Meter, MeterReading};
 use App\Service\{Money, ReadingService};
 use Doctrine\ORM\EntityManagerInterface;
+use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\{Request, Response};
-use Symfony\Component\Routing\Attribute\Route;
 
 final class MeterController extends AbstractController
 {
-    #[Route('/consommations', name: 'meter_consumption', methods: ['GET'])]
+    #[AdminRoute('/consommations', name: 'meter_consumption', options: ['methods' => ['GET']])]
     public function index(Request $request, EntityManagerInterface $em): Response
     {
         $month = $request->query->getString('month', (new \DateTimeImmutable())->format('Y-m'));

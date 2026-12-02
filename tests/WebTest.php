@@ -75,6 +75,33 @@ final class WebTest extends WebTestCase
         self::assertSame('250000.50', $property->acquisitionPrice);
         self::assertSame('Kraków', $property->city);
     }
+    public function testCustomPagesKeepTheDashboardNavigation(): void
+    {
+        $this->client->loginUser($this->owner);
+        $crawler = $this->client->request('GET', '/');
+        $navigation = $crawler->filter('.sidebar')->text();
+        $links = $crawler->filter('.sidebar .menu-item a')->each(static fn ($link) => $link->attr('href'));
+        foreach (['Échéances et paiements', 'Régulariser une période', 'Consommations mensuelles', 'Comparer entrée / sortie', 'Ajouter un document', 'Changer le mot de passe'] as $label) {
+            $this->client->request('GET', '/');
+            $crawler = $this->client->clickLink($label);
+            self::assertResponseIsSuccessful($label);
+            self::assertSelectorCount(1, '.sidebar');
+            self::assertSame($navigation, $crawler->filter('.sidebar')->text(), $label);
+            self::assertSame($links, $crawler->filter('.sidebar .menu-item a')->each(static fn ($link) => $link->attr('href')), $label);
+            self::assertSelectorNotExists('.pilota-header');
+            self::assertSelectorExists('meta[name="generator"][content="EasyAdmin"]');
+            self::assertSelectorExists('#main h1');
+            self::assertSelectorCount(1, 'h1');
+            self::assertSelectorTextContains('.sidebar .menu-item.active', $label);
+        }
+        $this->client->request('GET', '/finances/generer');
+        self::assertSelectorExists('.sidebar');
+        self::assertSelectorExists('#main form');
+        $this->client->request('GET', '/consommations?month=invalid');
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorExists('.sidebar');
+        self::assertSelectorExists('#main [role="alert"]');
+    }
     public function testCsrfIsRequiredForGeneration(): void
     {
         $this->client->loginUser($this->owner);
