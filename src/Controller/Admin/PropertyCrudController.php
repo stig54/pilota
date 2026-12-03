@@ -33,6 +33,7 @@ final class PropertyCrudController extends PilotaCrudController
         yield FormField::addFieldset('Acquisition et coûts annuels');
         yield self::date('acquiredAt', 'Date d’acquisition')->hideOnIndex();
         yield self::decimal('acquisitionPrice', 'Prix d’acquisition')->hideOnIndex()->setHelp('Dans la devise du bien ; laisser vide si inconnu.');
+        yield self::decimal('estimatedValue', 'Valeur actuelle estimée')->hideOnIndex()->setHelp('Dans la devise du bien ; laisser vide si inconnue.');
         yield self::decimal('acquisitionFees', 'Frais d’acquisition')->hideOnIndex();
         yield self::decimal('annualPropertyTax', 'Taxe foncière annuelle')->hideOnIndex();
         yield TextField::new('insurer', 'Assureur')->hideOnIndex();

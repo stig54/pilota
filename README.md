@@ -65,6 +65,7 @@ limites de téléversement cohérentes et compte MySQL d'exécution restreint
 
 1. Compléter le profil bailleur.
 2. Ajouter un bien : adresse, pays et devise, acquisition, taxe et assurance.
+   Saisir la valeur actuelle estimée dans la devise du bien si elle est connue.
 3. Créer le locataire et ses contacts ; joindre ses documents privés.
 4. Créer le bail, choisir le bien et les colocataires, dates et montants,
    puis activer le bail. La devise doit correspondre à celle du bien.
@@ -77,6 +78,9 @@ limites de téléversement cohérentes et compte MySQL d'exécution restreint
 ## Règles financières et documentaires
 
 - Calculs BCMath et DECIMAL, jamais de somme ou conversion implicite EUR/PLN.
+- Le tableau de bord présente les prix d'acquisition et les valeurs estimées
+  des biens non archivés, par devise, puis par pays et par ville. Les estimations
+  manquantes sont signalées ; le prix d'acquisition ne les remplace pas.
 - Premier/dernier mois au prorata des jours calendaires ; chaque composante
   est arrondie au centime, à la moitié supérieure. Jour d'échéance plafonné en fin de mois.
 - Génération idempotente ; paiement plafonné au solde ; annulation motivée conservée.

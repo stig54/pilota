@@ -34,6 +34,8 @@ class Property
     public ?\DateTimeImmutable $acquiredAt = null;
     #[ORM\Column(type: 'decimal', precision: 14, scale: 2, nullable: true), Assert\PositiveOrZero]
     public ?string $acquisitionPrice = null;
+    #[ORM\Column(type: 'decimal', precision: 14, scale: 2, nullable: true), Assert\Range(min: 0, max: '999999999999.99')]
+    public ?string $estimatedValue = null;
     #[ORM\Column(type: 'decimal', precision: 14, scale: 2, nullable: true), Assert\PositiveOrZero]
     public ?string $acquisitionFees = null;
     #[ORM\Column(type: 'decimal', precision: 14, scale: 2, nullable: true), Assert\PositiveOrZero]

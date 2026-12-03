@@ -50,8 +50,41 @@ final class DashboardService
         }
         return [
             'currencies' => $currencies, 'propertyCount' => count($properties), 'occupiedCount' => count($occupied),
+            'portfolio' => $this->portfolio(),
             'recentDues' => array_slice($dues, 0, 10), 'tasks' => $this->em->getRepository(Task::class)->findBy(['status' => ['À faire', 'En cours']], ['dueAt' => 'ASC'], 10),
             'reminders' => array_slice($reminders, 0, 8), 'reminderCount' => count($reminders), 'month' => $month,
         ];
+    }
+
+    private function portfolio(): array
+    {
+        $locations = $this->em->createQueryBuilder()
+            ->select('p.country', 'p.city', 'p.currency', 'COUNT(p.id) AS propertyCount')
+            ->addSelect('SUM(p.acquisitionPrice) AS acquisitionPrice', 'SUM(p.estimatedValue) AS estimatedValue')
+            ->addSelect('COUNT(p.id) - COUNT(p.estimatedValue) AS missingEstimates')
+            ->from(Property::class, 'p')
+            ->where('p.archived = :archived')
+            ->setParameter('archived', false)
+            ->groupBy('p.country', 'p.city', 'p.currency')
+            ->orderBy('p.country', 'ASC')
+            ->addOrderBy('p.city', 'ASC')
+            ->addOrderBy('p.currency', 'ASC')
+            ->getQuery()->getArrayResult();
+
+        $totals = [];
+        foreach ($locations as $location) {
+            $currency = $location['currency'];
+            $totals[$currency] ??= ['propertyCount' => 0, 'acquisitionPrice' => null, 'estimatedValue' => null, 'missingEstimates' => 0];
+            $totals[$currency]['propertyCount'] += $location['propertyCount'];
+            $totals[$currency]['missingEstimates'] += $location['missingEstimates'];
+            foreach (['acquisitionPrice', 'estimatedValue'] as $amount) {
+                if ($location[$amount] !== null) {
+                    $totals[$currency][$amount] = bcadd($totals[$currency][$amount] ?? '0', $location[$amount], 2);
+                }
+            }
+        }
+        ksort($totals);
+
+        return ['totals' => $totals, 'locations' => $locations];
     }
 }

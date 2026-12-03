@@ -2,10 +2,11 @@
 
 namespace App\Tests;
 
-use App\Entity\Investor;
+use App\Entity\{Investor, Property};
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 final class WebTest extends WebTestCase
@@ -68,12 +69,85 @@ final class WebTest extends WebTestCase
             'Property[country]' => 'PL',
             'Property[currency]' => 'PLN',
             'Property[acquisitionPrice]' => '250000,50',
+            'Property[estimatedValue]' => '275000,75',
         ]);
         $this->client->submit($form);
         self::assertResponseRedirects();
-        $property = $this->em->getRepository(\App\Entity\Property::class)->findOneBy(['name' => 'Maison test']);
+        $this->em->clear();
+        $property = $this->em->getRepository(Property::class)->findOneBy(['name' => 'Maison test']);
         self::assertSame('250000.50', $property->acquisitionPrice);
+        self::assertSame('275000.75', $property->estimatedValue);
         self::assertSame('Kraków', $property->city);
+
+        $propertyId = $property->id;
+        $this->client->request('GET', '/property/'.$propertyId);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('#main', 'Valeur actuelle estimée');
+
+        $editPath = '/property/'.$propertyId.'/edit';
+        foreach (['-1,01', '1000000000000,00'] as $invalidEstimate) {
+            $crawler = $this->client->request('GET', $editPath);
+            $this->client->submit($crawler->filter('form[name="Property"]')->form(['Property[estimatedValue]' => $invalidEstimate]));
+            self::assertResponseIsUnprocessable();
+            $this->em->clear();
+            self::assertSame('275000.75', $this->em->find(Property::class, $propertyId)->estimatedValue);
+        }
+
+        $crawler = $this->client->request('GET', $editPath);
+        $this->client->submit($crawler->filter('form[name="Property"]')->form(['Property[estimatedValue]' => '']));
+        self::assertResponseRedirects();
+        $this->em->clear();
+        $property = $this->em->find(Property::class, $propertyId);
+        self::assertNull($property->estimatedValue);
+        self::assertSame('250000.50', $property->acquisitionPrice);
+    }
+
+    public function testDashboardSummarizesActivePortfolioByCurrencyAndLocation(): void
+    {
+        $this->em->createQuery('UPDATE '.Property::class.' p SET p.archived = true WHERE p.archived = false')->execute();
+        $this->client->loginUser($this->owner);
+        $this->client->request('GET', '/');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('#portfolio-heading + p', 'Aucun bien non archivé à afficher.');
+
+        foreach ([
+            ['PL', 'Warszawa', 'PLN', '400000.00', null, false],
+            ['FR', 'Paris', 'EUR', '100000.10', '130000.20', false],
+            ['FR', 'Bordeaux', 'EUR', null, '0.00', false],
+            ['FR', 'Paris', 'PLN', '70000.00', '80000.00', false],
+            ['PL', 'Kraków', 'PLN', '200000.25', '250000.50', false],
+            ['FR', 'Paris', 'EUR', '200000.20', '250000.15', false],
+            ['FR', 'Paris', 'EUR', null, null, false],
+            ['FR', 'Annecy', 'EUR', '900000.00', '950000.00', true],
+        ] as [$country, $city, $currency, $purchasePrice, $estimate, $archived]) {
+            $property = new Property();
+            $property->name = 'Bien de test à '.$city;
+            $property->address = '1 rue Exemple';
+            $property->city = $city;
+            $property->postalCode = '00000';
+            $property->country = $country;
+            $property->currency = $currency;
+            $property->acquisitionPrice = $purchasePrice;
+            $property->estimatedValue = $estimate;
+            $property->archived = $archived;
+            $this->em->persist($property);
+        }
+        $this->em->flush();
+
+        $crawler = $this->client->request('GET', '/');
+        self::assertResponseIsSuccessful();
+        $cells = static fn (Crawler $row) => $row->children()->each(static fn (Crawler $cell) => $cell->text());
+        self::assertSame([
+            ['EUR', '4', '300 000,30', '380 000,35', '1'],
+            ['PLN', '3', '670 000,25', '330 000,50', '1'],
+        ], $crawler->filter('#portfolio-totals tbody tr')->each($cells));
+        self::assertSame([
+            ['France', 'Bordeaux', 'EUR', '1', 'Non renseigné', '0,00', '0'],
+            ['France', 'Paris', 'EUR', '3', '300 000,30', '380 000,35', '1'],
+            ['France', 'Paris', 'PLN', '1', '70 000,00', '80 000,00', '0'],
+            ['Pologne', 'Kraków', 'PLN', '1', '200 000,25', '250 000,50', '0'],
+            ['Pologne', 'Warszawa', 'PLN', '1', '400 000,00', 'Non renseignée', '1'],
+        ], $crawler->filter('#portfolio-locations tbody tr')->each($cells));
     }
     public function testCustomPagesKeepTheDashboardNavigation(): void
     {

@@ -1,4 +1,14 @@
 {% extends '@EasyAdmin/page/content.html.twig' %}
+{% macro portfolio_amount(amount, empty_label) %}
+{%- if amount is null -%}
+    {{- empty_label -}}
+{%- else -%}
+    {# Keep the decimal string exact when grouping digits. #}
+    {% set parts = amount|split('.') %}
+    {{- parts[0]|reverse|split('', 3)|map(group => group|reverse)|reverse|join(' ') -}},{{- parts[1] -}}
+{%- endif -%}
+{% endmacro %}
+
 {% block content_title %}Votre tableau de bord{% endblock %}
 {% block main %}
 <div class="pilota-page-header"><p class="pilota-muted">Vue d’ensemble · {{ summary.month }} · Loyers du mois et retards cumulés à ce jour</p>
@@ -11,6 +21,49 @@
 <div class="pilota-metric"><span class="pilota-metric__label">{{ label }}</span><strong class="pilota-metric__value">{{ totals[key]|number_format(2, ',', ' ') }} <small>{{ currency }}</small></strong></div>
 {% endfor %}</div></section>{% endfor %}
 </div>
+<section class="pilota-card" aria-labelledby="portfolio-heading">
+    <h2 id="portfolio-heading">Patrimoine global</h2>
+    {% if summary.portfolio.totals is empty %}
+        <p class="pilota-muted">Aucun bien non archivé à afficher.</p>
+    {% else %}
+        <p class="pilota-muted">Seuls les montants renseignés des biens non archivés sont additionnés, sans conversion de devise.</p>
+        <div class="pilota-table-region" tabindex="0" role="region" aria-label="Patrimoine par devise et par lieu">
+            <table class="pilota-table caption-top" id="portfolio-totals">
+                <caption>Totaux par devise</caption>
+                <thead><tr><th scope="col">Devise</th><th scope="col">Biens</th><th scope="col">Prix d’acquisition</th><th scope="col">Valeur actuelle estimée</th><th scope="col">Estimations manquantes</th></tr></thead>
+                <tbody>
+                {% for currency, totals in summary.portfolio.totals %}
+                    <tr>
+                        <th scope="row">{{ currency }}</th>
+                        <td>{{ totals.propertyCount }}</td>
+                        <td class="pilota-table__number">{{ _self.portfolio_amount(totals.acquisitionPrice, 'Non renseigné') }}</td>
+                        <td class="pilota-table__number">{{ _self.portfolio_amount(totals.estimatedValue, 'Non renseignée') }}</td>
+                        <td>{{ totals.missingEstimates }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            <table class="pilota-table caption-top" id="portfolio-locations">
+                <caption>Répartition par pays et par ville</caption>
+                <thead><tr><th scope="col">Pays</th><th scope="col">Ville</th><th scope="col">Devise</th><th scope="col">Biens</th><th scope="col">Prix d’acquisition</th><th scope="col">Valeur actuelle estimée</th><th scope="col">Estimations manquantes</th></tr></thead>
+                <tbody>
+                {% set countries = {FR: 'France', PL: 'Pologne'} %}
+                {% for location in summary.portfolio.locations %}
+                    <tr>
+                        <td>{{ countries[location.country] }}</td>
+                        <th scope="row">{{ location.city }}</th>
+                        <td>{{ location.currency }}</td>
+                        <td>{{ location.propertyCount }}</td>
+                        <td class="pilota-table__number">{{ _self.portfolio_amount(location.acquisitionPrice, 'Non renseigné') }}</td>
+                        <td class="pilota-table__number">{{ _self.portfolio_amount(location.estimatedValue, 'Non renseignée') }}</td>
+                        <td>{{ location.missingEstimates }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</section>
 <div class="pilota-grid pilota-grid--two">
 <section class="pilota-card"><h2>Occupation du patrimoine</h2><p class="pilota-big-number">{{ summary.occupiedCount }} / {{ summary.propertyCount }}</p><p>Biens avec bail actif aujourd’hui / biens non archivés.</p>
 {% if summary.propertyCount == 0 %}<p class="pilota-muted">Commencez par créer un bien, un locataire puis un bail.</p>{% endif %}</section>
