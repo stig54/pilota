@@ -62,6 +62,7 @@ class Lease
         }
         return $rent;
     }
+    public function getTenantNames(): string { return implode(', ', $this->tenants->map(static fn (Tenant $tenant) => (string) $tenant)->toArray()); }
     public function __toString(): string { return 'Bail #'.($this->id ?? 'nouveau').' — '.($this->property?->name ?? ''); }
     #[Assert\Callback]
     public function validate(ExecutionContextInterface $context): void

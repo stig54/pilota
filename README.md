@@ -87,6 +87,8 @@ limites de téléversement cohérentes et compte MySQL d'exécution restreint
 - Quittances et états des lieux finalisés : instantanés immuables et PDF conservés.
   Une annulation invalide le téléchargement du document associé.
 - Dépôts séparés du loyer ; restitution limitée au solde conservé.
+  Un mouvement de dépôt peut être modifié ou supprimé tant que le solde du bail
+  reste entre zéro et le dépôt prévu ; chaque suppression est journalisée.
 - Révisions futures : aucune échéance déjà générée à partir du mois d'effet.
 - Fin de bail modifiable seulement sans recalcul d'échéance déjà émise ;
   le statut « terminé » exige une fin effective. Une fin future conserve le statut actif.

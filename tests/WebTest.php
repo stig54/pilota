@@ -2,7 +2,7 @@
 
 namespace App\Tests;
 
-use App\Entity\{Investor, Property};
+use App\Entity\{AuditEvent, DepositMovement, Investor, Lease, Property, Tenant};
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -225,6 +225,75 @@ final class WebTest extends WebTestCase
             if ($storagePath && is_file($storagePath)) { unlink($storagePath); }
         }
     }
+    public function testDepositMovementsCanBeEditedAndDeletedWithinTheLeaseDeposit(): void
+    {
+        $property = new Property();
+        $property->name = 'Bien pour dépôt de test';
+        $property->address = '3 rue Exemple';
+        $property->city = 'Lyon';
+        $property->postalCode = '69001';
+        $tenant = new Tenant();
+        $tenant->firstName = 'Dépôt';
+        $tenant->lastName = 'Test';
+        $lease = new Lease();
+        $lease->property = $property;
+        $lease->tenants->add($tenant);
+        $lease->startsAt = new \DateTimeImmutable('2026-01-01');
+        $lease->rent = '700.00';
+        $lease->deposit = '800.00';
+        $lease->status = 'actif';
+        $collected = new DepositMovement();
+        $collected->lease = $lease;
+        $collected->amount = '800.00';
+        $collected->date = new \DateTimeImmutable('2026-01-10');
+        $returned = new DepositMovement();
+        $returned->lease = $lease;
+        $returned->type = 'restitution';
+        $returned->amount = '300.00';
+        $returned->date = new \DateTimeImmutable('2026-06-01');
+        foreach ([$property, $tenant, $lease, $collected, $returned] as $entity) { $this->em->persist($entity); }
+        $this->em->flush();
+        $collectedId = $collected->id;
+        $returnedId = $returned->id;
+
+        $this->client->loginUser($this->owner);
+        $crawler = $this->client->request('GET', '/deposit-movement');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('.action-edit');
+        self::assertSelectorExists('.action-delete');
+        $token = $crawler->filter('#action-confirmation-form input[name="token"]')->attr('value');
+
+        $editPath = '/deposit-movement/'.$collectedId.'/edit';
+        $crawler = $this->client->request('GET', $editPath);
+        self::assertResponseIsSuccessful();
+        $this->client->submit($crawler->filter('form[name="DepositMovement"]')->form(['DepositMovement[amount]' => '600,00']));
+        self::assertResponseRedirects();
+        $this->em->clear();
+        self::assertSame('600.00', $this->em->find(DepositMovement::class, $collectedId)->amount);
+
+        $crawler = $this->client->request('GET', $editPath);
+        $this->client->submit($crawler->filter('form[name="DepositMovement"]')->form(['DepositMovement[amount]' => '200,00']));
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('[role="alert"]', 'solde du dépôt');
+        $this->em->clear();
+        self::assertSame('600.00', $this->em->find(DepositMovement::class, $collectedId)->amount);
+
+        $this->client->request('POST', '/deposit-movement/'.$collectedId.'/delete', ['token' => $token]);
+        self::assertResponseStatusCodeSame(422);
+        $this->em->clear();
+        self::assertNotNull($this->em->find(DepositMovement::class, $collectedId));
+
+        $this->client->request('POST', '/deposit-movement/'.$returnedId.'/delete', ['token' => $token]);
+        self::assertResponseRedirects();
+        $this->em->clear();
+        self::assertNull($this->em->find(DepositMovement::class, $returnedId));
+        self::assertNotNull($this->em->find(DepositMovement::class, $collectedId));
+        $audit = $this->em->getRepository(AuditEvent::class)->findOneBy(['action' => 'dossier.suppression'], ['id' => 'DESC']);
+        self::assertEquals(['class' => DepositMovement::class, 'id' => $returnedId, 'lease' => $lease->id, 'type' => 'restitution', 'amount' => '300.00'], $audit->details);
+
+        $this->client->request('POST', '/property/'.$property->id.'/delete', ['token' => $token]);
+        self::assertResponseStatusCodeSame(403);
+    }
     public function testLeaseFormCreatesTenantAssociation(): void
     {
         $this->client->loginUser($this->owner);
@@ -250,5 +319,11 @@ final class WebTest extends WebTestCase
         $lease = $this->em->getRepository(\App\Entity\Lease::class)->findOneBy(['property' => $property]);
         self::assertSame('800.00', $lease->rent);
         self::assertSame([$tenant->id], array_map(static fn (\App\Entity\Tenant $linked) => $linked->id, $lease->tenants->toArray()));
+
+        $crawler = $this->client->request('GET', '/lease');
+        $row = $crawler->filter('tr[data-id="'.$lease->id.'"]');
+        self::assertCount(1, $row);
+        self::assertStringContainsString('Bail Test', $row->filter('td[data-column="tenantNames"]')->text());
+        self::assertCount(0, $row->filter('td[data-column="tenants"]'));
     }
 }

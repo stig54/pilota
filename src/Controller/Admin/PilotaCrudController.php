@@ -14,8 +14,11 @@ abstract class PilotaCrudController extends AbstractCrudController
     }
     public function configureActions(Actions $actions): Actions
     {
-        return $actions->add(Crud::PAGE_INDEX, Action::DETAIL)->disable(Action::DELETE, Action::BATCH_DELETE);
+        $actions->add(Crud::PAGE_INDEX, Action::DETAIL);
+
+        return static::allowsDeletion() ? $actions->disable(Action::BATCH_DELETE) : $actions->disable(Action::DELETE, Action::BATCH_DELETE);
     }
+    protected static function allowsDeletion(): bool { return false; }
     protected static function decimal(string $property, string $label, int $scale = 2): NumberField
     {
         return NumberField::new($property, $label)->setNumDecimals($scale)

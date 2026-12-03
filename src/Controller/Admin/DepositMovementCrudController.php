@@ -3,14 +3,14 @@
 namespace App\Controller\Admin;
 
 use App\Entity\DepositMovement;
-use EasyCorp\Bundle\EasyAdminBundle\Config\{Action, Actions, Crud};
+use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Field\{AssociationField, ChoiceField, TextareaField};
 
 final class DepositMovementCrudController extends PilotaCrudController
 {
     public static function getEntityFqcn(): string { return DepositMovement::class; }
     public function configureCrud(Crud $crud): Crud { return parent::configureCrud($crud)->setEntityLabelInSingular('Mouvement de dépôt')->setEntityLabelInPlural('Dépôts de garantie'); }
-    public function configureActions(Actions $actions): Actions { return parent::configureActions($actions)->disable(Action::EDIT); }
+    protected static function allowsDeletion(): bool { return true; }
     public function configureFields(string $pageName): iterable
     {
         yield AssociationField::new('lease', 'Bail');

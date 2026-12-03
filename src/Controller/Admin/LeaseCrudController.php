@@ -4,7 +4,7 @@ namespace App\Controller\Admin;
 
 use App\Entity\Lease;
 use EasyCorp\Bundle\EasyAdminBundle\Config\{Crud, Filters};
-use EasyCorp\Bundle\EasyAdminBundle\Field\{AssociationField, ChoiceField, IntegerField, TextareaField};
+use EasyCorp\Bundle\EasyAdminBundle\Field\{AssociationField, ChoiceField, IntegerField, TextareaField, TextField};
 
 final class LeaseCrudController extends PilotaCrudController
 {
@@ -14,7 +14,8 @@ final class LeaseCrudController extends PilotaCrudController
     public function configureFields(string $pageName): iterable
     {
         yield AssociationField::new('property', 'Bien');
-        yield AssociationField::new('tenants', 'Locataires / colocataires')->setFormTypeOption('by_reference', true);
+        yield AssociationField::new('tenants', 'Locataires / colocataires')->setFormTypeOption('by_reference', true)->hideOnIndex();
+        yield TextField::new('tenantNames', 'Locataires')->onlyOnIndex();
         yield ChoiceField::new('type', 'Type')->setChoices(['Vide' => 'Vide', 'Meublé' => 'Meublé', 'Autre' => 'Autre']);
         yield self::date('startsAt', 'Début');
         yield self::date('endsAt', 'Fin')->setHelp('Vide pour un bail sans date de fin. Après génération, la fin ne doit pas recalculer une échéance existante. Statut terminé uniquement à la fin effective.');

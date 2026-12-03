@@ -130,15 +130,10 @@ final class EntityGuard
             if (bccomp($sum, $entity->expense->amount, 2) > 0) { throw new \DomainException('Les affectations dépassent le montant de la dépense.'); }
         }
         if ($entity instanceof DepositMovement) {
-            if (!$new) { throw new \DomainException('Un mouvement de dépôt est immuable. Enregistrez une restitution distincte.'); }
-            $this->em->lock($entity->lease, LockMode::PESSIMISTIC_WRITE);
-            $balance = '0.00';
-            foreach ($this->em->getRepository(DepositMovement::class)->findBy(['lease' => $entity->lease]) as $other) {
-                $balance = $other->type === 'encaissement' ? bcadd($balance, $other->amount, 2) : bcsub($balance, $other->amount, 2);
-            }
-            $balance = $entity->type === 'encaissement' ? bcadd($balance, $entity->amount, 2) : bcsub($balance, $entity->amount, 2);
-            if (bccomp($balance, '0', 2) < 0 || bccomp($balance, $entity->lease->deposit, 2) > 0) {
-                throw new \DomainException('Le solde du dépôt doit rester entre zéro et le dépôt prévu au bail.');
+            $this->assertDepositBalance($entity->lease, $entity, true);
+            $previousLease = $original['lease'] ?? null;
+            if ($previousLease instanceof Lease && $previousLease !== $entity->lease) {
+                $this->assertDepositBalance($previousLease, $entity, false);
             }
         }
         if ($entity instanceof Inspection && !$new && ($original['finalizedAt'] ?? null)) {
@@ -154,5 +149,32 @@ final class EntityGuard
                 throw new \DomainException('Les pièces d’un état des lieux finalisé sont immuables.');
             }
         }
+    }
+
+    public function validateDeletion(object $entity): void
+    {
+        if (!$entity instanceof DepositMovement) {
+            throw new \DomainException('La suppression est interdite pour préserver les historiques. Utilisez l’archivage.');
+        }
+        $this->assertDepositBalance($entity->lease, $entity, false);
+    }
+
+    // The movement is read from the database with its previous values, so it is skipped by id and re-applied from memory when counted.
+    private function assertDepositBalance(Lease $lease, DepositMovement $movement, bool $counted): void
+    {
+        $this->em->lock($lease, LockMode::PESSIMISTIC_WRITE);
+        $balance = '0.00';
+        foreach ($this->em->getRepository(DepositMovement::class)->findBy(['lease' => $lease]) as $other) {
+            if ($other->id !== $movement->id) { $balance = self::applyMovement($balance, $other); }
+        }
+        if ($counted) { $balance = self::applyMovement($balance, $movement); }
+        if (bccomp($balance, '0', 2) < 0 || bccomp($balance, $lease->deposit, 2) > 0) {
+            throw new \DomainException('Le solde du dépôt doit rester entre zéro et le dépôt prévu au bail.');
+        }
+    }
+
+    private static function applyMovement(string $balance, DepositMovement $movement): string
+    {
+        return $movement->type === 'encaissement' ? bcadd($balance, $movement->amount, 2) : bcsub($balance, $movement->amount, 2);
     }
 }
